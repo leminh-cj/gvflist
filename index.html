@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Tra cứu thông tin nhân viên</title>
+<style>
+body { font-family: Arial; padding: 40px; }
+input { padding: 10px; width: 360px; font-size: 14px; }
+button { padding: 10px 18px; font-size: 14px; }
+.result { margin-top: 20px; font-size: 15px; line-height: 1.8; }
+</style>
+</head>
+<body>
+
+<h2>Tra cứu thông tin nhân viên</h2>
+<input id="searchInput" placeholder="Nhập tên hoặc số điện thoại">
+<button onclick="search()">Search</button>
+
+<div class="result" id="result"></div>
+
+<script>
+const employees = [
+{"No": 1,"Employee code": "CJ1278045","Full name (EN)": "Kim SuHyun","Dept.":"CL","Phone": "0328 839 900","Note": "Join, Self arranged by Car","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Expat's Room 1"},
+{"No": 2,"Employee code": "CJ1262077","Full name (EN)": "Cung Phuong Oanh","Dept.": "HQ Finance (HCM)","Phone": "0904236855","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe":"2","Biển số xe":"50F 046.35","Số Phòng":"Room 1 - Nữ"},
+{"No": 3,"Employee code": "CJ1385828","Full name (EN)": "Trương Thi Vi","Dept.": "HQ Finance (HCM)","Phone": "0904 236 855","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe":"1","Biển số xe": "51B 220.99","Số Phòng": "Room 1 - Nữ"},
+{"No": 4,"Employee code": "CJ1194180","Full name (EN)": "Nguyen Thi Nga","Dept.": "HQ Finance (HCM)","Phone": "0937 425 595","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe":"2","Biển số xe": "50F 046.35","Số Phòng":"Room 1 - Nữ"},
+{"No": 5,"Employee code": "CJ1194231","Full name (EN)": "Vu Thi Kim Thuy","Dept.": "HQ Finance (HCM)","Phone": "0786 411 486","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe":"2","Biển số xe": "50F 046.35","Số Phòng": "Room 1 - Nữ"},
+{"No": 85,"Employee code": "CJ1194274","Full name (EN)": "Nguyen Minh Chi","Dept.": "South CL OP (LD)","Phone": "0918 309 109","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 5 - Nam"},
+{"No": 43,"Employee code": "CJ1280624","Full name (EN)": "Nguyen Huu Phuc","Dept.": "South CC","Phone": "0974 814 881","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nam"},
+{"No": 129,"Employee code":"CJ1194288","Full name (EN)":"Nguyen Thi Hoang","Dept.":"South CS","Phone": "0938 104 439","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 5 - Nữ"},
+{"No": 130,"Employee code": "CJ1194306","Full name (EN)": "Nguyen Thi Kim Phuong","Dept.": "South CS","Phone": "0908 178 280","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 5 - Nữ"},
+{"No": 131,"Employee code": "CJ1239110","Full name (EN)": "Le Thi Minh Hoa","Dept.": "South CS","Phone": "0902 896 748","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 5 - Nữ"},
+{"No": 132,"Employee code": "CJ1344773","Full name (EN)": "Nguyen Thi Quynh Phuong","Dept.": "South CS","Phone": "0934 166 592","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 5 - Nữ"},
+{"No": 133,"Employee code": "CJ1369322","Full name (EN)": "Tran Thi Van Huyen","Dept.": "South CS","Phone": "0975 029 269","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 6 - Nữ"},
+{"No": 134,"Employee code": "CJ1378255","Full name (EN)": "Trinh Ha Dung","Dept.": "South CS","Phone": "0763 647 003","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 6 - Nữ"},
+{"No": 135,"Employee code": "CJ1238655","Full name (EN)": "Na SangSik","Dept.": "South FF","Phone": "0967 909 048","Note": "Join, Self arranged by Car","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Expat's Room 2"},
+{"No": 136,"Employee code": "CJ1194178","Full name (EN)": "Pham Anh Dao","Dept.": "South Sale","Phone": "0763 228 968","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 6 - Nữ"},
+{"No": 137,"Employee code": "CJ1194233","Full name (EN)": "Luong Thi Minh Uyen","Dept.": "South Sale","Phone": "0943 537 735","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 6 - Nữ"},
+{"No": 138,"Employee code": "CJ1342426","Full name (EN)": "Nguyen Thuy Quynh Loan","Dept.": "South Sale","Phone": "0989 710 745","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 6 - Nữ"},
+{"No": 139,"Employee code": "CJ1360130","Full name (EN)": "Duong Dai Van","Dept.": "South Sale","Phone": "0906 604 306","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 8 - Nam"},
+{"No": 140,"Employee code": "CJ1374663","Full name (EN)": "Ngo Thuy Dung","Dept.": "South Sale","Phone": "032 749 0569","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 6 - Nữ"},
+{"No": 141,"Employee code": "CJ1194195","Full name (EN)": "Pham Thi Thanh Thuy","Dept.": "South Trucking","Phone": "0932 758 076","Note": "Tham gia, xe tự túc","Gender": "Female","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 6 - Nữ"},
+{"No": 142,"Employee code": "CJ1194221","Full name (EN)": "Tran Dinh Cuong","Dept.": "South Trucking","Phone": "0907 727 827","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 8 - Nam"},
+{"No": 143,"Employee code": "CJ1194247","Full name (EN)": "Bui Trung Kien","Dept.": "South Trucking","Phone": "0986 411 644","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 8 - Nam"},
+{"No": 144,"Employee code": "CJ1194249","Full name (EN)": "Pham Thi Nhu Quynh","Dept.": "South Trucking","Phone": "0989 450 197","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 6 - Nữ"},
+{"No": 145,"Employee code": "CJ1194283","Full name (EN)": "Vo Thi Le","Dept.": "South Trucking","Phone": "0982 963 696","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 6 - Nữ"},
+{"No": 146,"Employee code": "CJ1194350","Full name (EN)": "Pham The Ngoc","Dept.": "South Trucking","Phone": "0906 949 696","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 9 - Nam"},
+{"No": 147,"Employee code": "CJ1195816","Full name (EN)": "Pham Van That","Dept.": "South Trucking","Phone": "0909 104 662","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 9 - Nam"},
+{"No": 148,"Employee code": "CJ1195943","Full name (EN)": "Tran Thai","Dept.": "South Trucking","Phone": "0935 265 780","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 9 - Nam"},
+{"No": 149,"Employee code": "CJ1195944","Full name (EN)": "Nguyen Quang Khang","Dept.": "South Trucking","Phone": "0898 934 989","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 9 - Nam"},
+{"No": 150,"Employee code": "CJ1197255","Full name (EN)": "Nguyen Thi Lan","Dept.": "South Trucking","Phone": "0967 411 739","Note": "Tham gia, xe tự túc","Gender": "Female","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 6 - Nữ"},
+{"No": 151,"Employee code": "CJ1216006","Full name (EN)": "Tran Dinh Lam","Dept.": "South Trucking","Phone": "0819 339 006","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 9 - Nam"},
+{"No": 152,"Employee code": "CJ1223593","Full name (EN)": "Doan Vu Nguyen","Dept.": "South Trucking","Phone": "0348 142 305","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 9 - Nam"},
+{"No": 153,"Employee code": "CJ1237157","Full name (EN)": "Ngo Quoc Trung","Dept.": "South Trucking","Phone": "0932 166 702","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 9 - Nam"},
+{"No": 154,"Employee code": "CJ1237160","Full name (EN)": "Ha Duy Hung", "Dept.": "South Trucking","Phone": "0987 865 810","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 9 - Nam"},
+{"No": 155,"Employee code": "CJ1228006","Full name (EN)": "Pham Dang Can","Dept.": "South Trucking","Phone": "0937 231 993","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 9 - Nam"},
+{"No": 156,"Employee code": "CJ1211675","Full name (EN)": "Le Son Ha","Dept.": "South Trucking","Phone": "0909 386 764","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 9 - Nam"},
+{"No": 157,"Employee code": "CJ1316520","Full name (EN)": "Le Minh Hiep","Dept.": "South Trucking","Phone": "0986 216 846","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 10 - Nam"},
+{"No": 158,"Employee code": "CJ1322706","Full name (EN)": "Tran Minh Hanh","Dept.": "South Trucking","Phone": "0329 993 472","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 10 - Nam"},
+{"No": 159,"Employee code": "CJ1338349","Full name (EN)": "Ha Tien Dung","Dept.": "South Trucking","Phone": "0976 672 876","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 10 - Nam"},
+{"No": 160,"Employee code": "CJ1358405","Full name (EN)": "Le Anh Hung","Dept.": "South Trucking","Phone": "0933 711 985","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 10 - Nam"},
+{"No": 161,"Employee code": "CJ1377768","Full name (EN)": "Nguyen Dai Nhan","Dept.": "South Trucking","Phone": "0909 932 597","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 10 - Nam"},
+{"No": 162,"Employee code": "CJ1298967","Full name (EN)": "Ngo Quoc Viet","Dept.": "South Trucking","Phone": "0909 450 983","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 10 - Nam"},
+{"No": 163,"Employee code": "CJ1391238","Full name (EN)": "Nguyen Thai Duong","Dept.": "South Trucking","Phone": "0858 023 777","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 10 - Nam"},
+{"No": 164,"Employee code": "CJ1318533","Full name (EN)": "Dao Quy Son","Dept.": "South Trucking","Phone": "0969 392 919","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 10 - Nam"},
+{"No": 165,"Employee code": "CJ1396329","Full name (EN)": "Cao Thi Huu","Dept.": "South Trucking","Phone": "0909 361 247","Note": "Tham gia, xe tự túc","Gender": "Female","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 6 - Nữ"},
+{"No": 166,"Employee code": "CJ1396824","Full name (EN)": "Nguyen Huy Hoang","Dept.": "South Trucking","Phone": "0937 694 478","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 10 - Nam"},
+{"No": 167,"Employee code": "CJ1194366","Full name (EN)": "Huynh Duy Khanh","Dept.": "South Trucking","Phone": "0932 768 950","Note": "Tham gia xe công ty, đón ở bãi xe Cát Lái","Gender": "Male","Xe": "Quận 2","Biển số xe": "50F 052.36","Số Phòng": "Room 10 - Nam"},
+{"No": 168,"Employee code": "CJ1399299","Full name (EN)": "Chu Tuan Anh","Dept.": "South Trucking","Phone": "0908 108 981","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 10 - Nam"},
+{"No": 169,"Employee code": "CJ1120131","Full name (EN)": "Kim Minsung","Dept.": "CEO","Phone": "0332 575 000","Note": "Join, Self arranged by Car","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Expat's Room 1"},
+{"No":44,"Employee code":"CJ1291730","Full name (EN)":"Le Xuan Ha","Dept.":"South CC","Phone":"0775 802 737","Note":"Tham gia xe công ty 92 YT","Gender":"Female","Xe":2,"Biển số xe":"50F 046.35","Số Phòng":"Room 2 - Nữ"},
+{"No":45,"Employee code":"CJ1314643","Full name (EN)":"Luong Hoang Vu","Dept.":"South CC","Phone":"0788 223 900","Note":"Tham gia xe công ty 92 YT","Gender":"Male","Xe":2,"Biển số xe":"50F 046.35","Số Phòng":"Room 2 - Nam"},
+{"No":46,"Employee code":"CJ1318992","Full name (EN)":"Truong Van Phuc","Dept.":"South CC","Phone":"0364 114 949","Note":"Tham gia xe công ty 92 YT","Gender":"Male","Xe":2,"Biển số xe":"50F 046.35","Số Phòng":"Room 2 - Nam"},
+{"No":47,"Employee code":"CJ1384835","Full name (EN)":"Nguyen Van Linh","Dept.":"South CC","Phone":"0366 860 428","Note":"Tham gia xe công ty 92 YT","Gender":"Male","Xe":2,"Biển số xe":"50F 046.35","Số Phòng":"Room 3 - Nam"},
+{"No":48,"Employee code":"CJ1342575","Full name (EN)":"Mac Thi Hien","Dept.":"South CL OP","Phone":"0909 820 046","Note":"Tham gia xe công ty 92 YT","Gender":"Female","Xe":1,"Biển số xe":"51B 220.99","Số Phòng":"Room 2 - Nữ"},
+{"No":49,"Employee code":"CJ1369306","Full name (EN)":"Luu Thanh Quang","Dept.":"South CL OP","Phone":"0901 677 866","Note":"Tham gia xe công ty 92 YT","Gender":"Male","Xe":1,"Biển số xe":"51B 220.99","Số Phòng":"Room 3 - Nam"},
+{"No":50,"Employee code":"CJ1389594","Full name (EN)":"Vu Thi Thu Thuy","Dept.":"South CL OP","Phone":"0932 132 475","Note":"Tham gia xe công ty 92 YT","Gender":"Female","Xe":1,"Biển số xe":"51B 220.99","Số Phòng":"Room 2 - Nữ"},
+{"No":51,"Employee code":"CJ1194276","Full name (EN)":"Phan Trung Nha","Dept.":"South CL OP (An Phu)","Phone":"0988 024 462","Note":"Tham gia, xe tự túc","Gender":"Male","Xe":"Xe Cá Nhân","Biển số xe":"Tự Túc","Số Phòng":"Room 3 - Nam"},
+{"No":52,"Employee code":"CJ1307564","Full name (EN)":"Le Dung Nhon","Dept.":"South CL OP (An Phu)","Phone":"0798 881 003","Note":"Tham gia, xe tự túc","Gender":"Male","Xe":"Xe Cá Nhân","Biển số xe":"Tự Túc","Số Phòng":"Room 3 - Nam"},
+{"No":53,"Employee code":"CJ1338004","Full name (EN)":"Phan Thi Thao","Dept.":"South CL OP (CJF Warehouse)","Phone":"0357 474 461","Note":"Tham gia, xe tự túc","Gender":"Female","Xe":"Xe Cá Nhân","Biển số xe":"Tự Túc","Số Phòng":"Room 3 - Nữ"},
+{"No":54,"Employee code":"CJ1338006","Full name (EN)":"Ngo Quang Hao","Dept.":"South CL OP (CJF Warehouse)","Phone":"0399 962 760","Note":"Tham gia, xe tự túc","Gender":"Male","Xe":"Xe Cá Nhân","Biển số xe":"Tự Túc","Số Phòng":"Room 3 - Nam"},
+{"No":55,"Employee code":"CJ1338007","Full name (EN)":"Le Nguyen Huyen Chan","Dept.":"South CL OP (CJF Warehouse)","Phone":"0768 775 550","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Female","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 3 - Nữ"},
+{"No":56,"Employee code":"CJ1338179","Full name (EN)":"Nguyen Thi My Dung","Dept.":"South CL OP (CJF Warehouse)","Phone":"0938 792 605","Note":"Tham gia, xe tự túc","Gender":"Female","Xe":"Xe Cá Nhân","Biển số xe":"Tự Túc","Số Phòng":"Room 4 - Nữ"},
+{"No":57,"Employee code":"CJ1405070","Full name (EN)":"Nguyen Thi Kim Anh","Dept.":"South CL OP (CJF Warehouse)","Phone":"0796 721 451","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Female","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 3 - Nữ"},
+{"No":58,"Employee code":"CJ1359530","Full name (EN)":"Nguyen Hoang Phi","Dept.":"South CL OP (CJF Warehouse)","Phone":"0346 778 538","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Male","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 3 - Nam"},
+{"No":59,"Employee code":"CJ1386794","Full name (EN)":"Nguyen Thi Bich Thu","Dept.":"South CL OP (CJF Warehouse)","Phone":"0919 863 538","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Female","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 3 - Nữ"},
+{"No":60,"Employee code":"CJ1394445","Full name (EN)":"Tran Thanh Dat","Dept.":"South CL OP (CJF Warehouse)","Phone":"0936 088 967","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Male","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 3 - Nam"},
+{"No":61,"Employee code":"CJ1394444","Full name (EN)":"Nguyen Thi Kim Loan","Dept.":"South CL OP (CJF Warehouse)","Phone":"0792 835 242","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Female","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 3 - Nữ"},
+{"No":62,"Employee code":"CJ1395493","Full name (EN)":"Nguyen Thi Kim Quyen","Dept.":"South CL OP (CJF Warehouse)","Phone":"0352 251 422","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Female","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 3 - Nữ"},
+{"No":63,"Employee code":"CJ1395850","Full name (EN)":"Pham Thi Nhu Binh","Dept.":"South CL OP (CJF Warehouse)","Phone":"0348 435 287","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Female","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 3 - Nữ"},
+{"No":64,"Employee code":"CJ1398329","Full name (EN)":"Nguyen Thi Viet Anh","Dept.":"South CL OP (CJF Warehouse)","Phone":"0764 151 618","Note":"Tham gia, xe tự túc","Gender":"Female","Xe":"Xe Cá Nhân","Biển số xe":"Tự Túc","Số Phòng":"Room 3 - Nữ"},
+{"No":65,"Employee code":"CJ1398998","Full name (EN)":"Truong Van Hoe","Dept.":"South CL OP (CJF Warehouse)","Phone":"0909 383 876","Note":"Tham gia, xe tự túc","Gender":"Male","Xe":"Xe Cá Nhân","Biển số xe":"Tự Túc","Số Phòng":"Room 3 - Nam"},
+{"No":66,"Employee code":"CJ1400049","Full name (EN)":"Chau Ngoc Truc Xuyen","Dept.":"South CL OP (CJF Warehouse)","Phone":"0911 820 191","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Female","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 4 - Nữ"},
+{"No":67,"Employee code":"CJ1400101","Full name (EN)":"Nguyen Cong Hoang","Dept.":"South CL OP (CJF Warehouse)","Phone":"0372 174 485","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Male","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 3 - Nam"},
+{"No":68,"Employee code":"CJ1400364","Full name (EN)":"Nguyen Duong Tuyet Phuong","Dept.":"South CL OP (CJF Warehouse)","Phone":"0559 770 668","Note":"Tham gia, xe tự túc","Gender":"Female","Xe":"Xe Cá Nhân","Biển số xe":"Tự Túc","Số Phòng":"Room 4 - Nữ"},
+{"No":69,"Employee code":"CJ1400379","Full name (EN)":"Tran Van Phuc","Dept.":"South CL OP (CJF Warehouse)","Phone":"0902 656 275","Note":"Tham gia, xe tự túc","Gender":"Male","Xe":"Xe Cá Nhân","Biển số xe":"Tự Túc","Số Phòng":"Room 3 - Nam"},
+{"No":70,"Employee code":"CJ1400581","Full name (EN)":"Ho Minh Tam","Dept.":"South CL OP (CJF Warehouse)","Phone":"0933 488 598","Note":"Tham gia, xe tự túc","Gender":"Male","Xe":"Xe Cá Nhân","Biển số xe":"Tự Túc","Số Phòng":"Room 4 - Nam"},
+{"No":71,"Employee code":"CJ1401007","Full name (EN)":"Dau Tan Sang","Dept.":"South CL OP (CJF Warehouse)","Phone":"0907 723 959","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Male","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 4 - Nam"},
+{"No":72,"Employee code":"CJ1401110","Full name (EN)":"Nguyen Hoang Vu","Dept.":"South CL OP (CJF Warehouse)","Phone":"0933 343 372","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Male","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 4 - Nam"},
+{"No":73,"Employee code":"CJ1403087","Full name (EN)":"Pham Bach Trong Linh","Dept.":"South CL OP (CJF Warehouse)","Phone":"0962 806 711","Note":"Tham gia, xe tự túc","Gender":"Male","Xe":"Xe Cá Nhân","Biển số xe":"Tự Túc","Số Phòng":"Room 4 - Nam"},
+{"No":74,"Employee code":"C14444444","Full name (EN)":"Pham Van Phu","Dept.":"South CL OP (CJF Warehouse)","Phone":"0775258586","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Male","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 4 - Nam"},
+{"No":75,"Employee code":"C14444445","Full name (EN)":"Vo Minh Canh","Dept.":"South CL OP (CJF Warehouse)","Phone":"0934846491","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Male","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 4 - Nam"},
+{"No":76,"Employee code":"C14444446","Full name (EN)":"Le Minh Duong","Dept.":"South CL OP (CJF Warehouse)","Phone":"0947409606","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Male","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 4 - Nam"},
+{"No":77,"Employee code":"CJ1405256","Full name (EN)":"Hoang Tran The Ngoc","Dept.":"South CL OP (CJF Warehouse)","Phone":"0903 682 473","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Male","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 4 - Nam"},
+{"No":78,"Employee code":"C14444447","Full name (EN)":"Nguyen Thai Truong","Dept.":"South CL OP (CJF Warehouse)","Phone":"0935532595","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Male","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 4 - Nam"},
+{"No":79,"Employee code":"C14444448","Full name (EN)":"Huynh Van Diep","Dept.":"South CL OP (CJF Warehouse)","Phone":"0908917845","Note":"Tham gia xe công ty đón tại Kho Tân Kim","Gender":"Male","Xe":"Xe Tân Kim","Biển số xe":"50H 503.48","Số Phòng":"Room 4 - Nam"},
+{"No":80,"Employee code":"CJ1390914","Full name (EN)":"Nguyen Dang Thanh Trung","Dept.":"South CL OP (GS25)","Phone":"0378 105 728","Note":"Tham gia xe công ty 92 YT","Gender":"Male","Xe":1,"Biển số xe":"51B 220.99","Số Phòng":"Room 5 - Nam"},
+{"No":81,"Employee code":"CJ1392797","Full name (EN)":"Le Ba Khang","Dept.":"South CL OP (GS25)","Phone":"0906 791 529","Note":"Tham gia xe công ty 92 YT","Gender":"Male","Xe":1,"Biển số xe":"51B 220.99","Số Phòng":"Room 5 - Nam"},
+{"No":82,"Employee code":"CJ1194182","Full name (EN)":"Nguyen Van Ngoc","Dept.":"South CL OP (LD)","Phone":"0933 850 529","Note":"Tham gia, xe tự túc","Gender":"Male","Xe":"Xe Cá Nhân","Biển số xe":"Tự Túc","Số Phòng":"Room 5 - Nam"},
+{"No":83,"Employee code":"CJ1194208","Full name (EN)":"Phan Tan Toan","Dept.":"South CL OP (LD)","Phone":"0988 471 476","Note":"Tham gia xe công ty 92 YT","Gender":"Male","Xe":1,"Biển số xe":"51B 220.99","Số Phòng":"Room 5 - Nam"},
+{"No":84,"Employee code":"CJ1194211","Full name (EN)":"Huynh Thanh Quang","Dept.":"South CL OP (LD)","Phone":"0986 754 944","Note":"Tham gia, xe tự túc","Gender":"Male","Xe":"Xe Cá Nhân","Biển số xe":"Tự Túc","Số Phòng":"Room 5 - Nam"},
+{"No": 86,"Employee code": "CJ1194348","Full name (EN)": "Tong Xuan Manh","Dept.": "South CL OP (LD)","Phone": "0918 268 489","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 5 - Nam"},
+{"No": 87,"Employee code": "CJ1194368","Full name (EN)": "Luong Van Canh","Dept.": "South CL OP (LD)","Phone": "0903 485 337","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 5 - Nam"},
+{"No": 88,"Employee code": "CJ1319932","Full name (EN)": "Tran Xuan Binh","Dept.": "South CL OP (LD)","Phone": "0334 141 766","Note": "Tham gia xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 5 - Nam"},
+{"No": 89,"Employee code": "CJ1327354","Full name (EN)": "Bui Tan Dat","Dept.": "South CL OP (LD)","Phone": "0917 386 836","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 5 - Nam"},
+{"No": 90,"Employee code": "CJ1333960","Full name (EN)": "Nguyen Thi My Dung","Dept.": "South CL OP (LD)","Phone": "0938 540 573","Note": "Tham gia, xe tự túc","Gender": "Female","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 3 - Nữ"},
+{"No": 91,"Employee code": "CJ1343171","Full name (EN)": "Phan Van Thiet","Dept.": "South CL OP (LD)","Phone": "0389 336 808","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 6 - Nam"},
+{"No": 92,"Employee code": "CJ1344375","Full name (EN)": "Nguyen Manh Hung","Dept.": "South CL OP (LD)","Phone": "0987 743 945","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 6 - Nam"},
+{"No": 93,"Employee code": "CJ1395533","Full name (EN)": "Tran Van Kinh","Dept.": "South CL OP (LD)","Phone": "0909 283 021","Note": "Tham gia xe công ty, Grab kho tại SLP","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 6 - Nam"},
+{"No": 94,"Employee code": "CJ1395813","Full name (EN)": "Ly Ton Duc","Dept.": "South CL OP (LD)","Phone": "0903 199 677","Note": "Tham gia xe công ty, Grab kho tại SLP","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 6 - Nam"},
+{"No": 95,"Employee code": "CJ1396037","Full name (EN)": "Pham Minh Thien","Dept.": "South CL OP (LD)","Phone": "0961 532 139","Note": "Tham gia xe công ty, Grab kho tại SLP","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 6 - Nam"},
+{"No": 96,"Employee code": "CJ1396859","Full name (EN)": "Nguyen Van Thanh","Dept.": "South CL OP (LD)","Phone": "0812 876 695","Note": "Tham gia xe công ty, Grab kho tại SLP","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 6 - Nam"},
+{"No": 97,"Employee code": "CJ1397179","Full name (EN)": "Vu Quang Lam","Dept.": "South CL OP (LD)","Phone": "0352 877 007","Note": "Tham gia xe công ty, Grab kho tại SLP","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 6 - Nam"},
+{"No": 98,"Employee code": "CJ1194194","Full name (EN)": "Nguyen Trong Hieu","Dept.": "South CL OP (Phuoc Son)","Phone": "0908 568 186","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 6 - Nam"},
+{"No": 99,"Employee code": "CJ1194260","Full name (EN)": "Hoang Thi Phuong","Dept.": "South CL OP (Phuoc Son)","Phone": "036 940 8514","Note": "Tham gia, xe tự túc","Gender": "Female","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 4 - Nữ"},
+{"No": 100,"Employee code": "CJ1194270","Full name (EN)": "Hoang Xuan Hung","Dept.": "South CL OP (Phuoc Son)","Phone": "0972 453 079","Note": "Tham gia xe công ty, Grab kho tại Phuoc Son","Gender": "Male","Xe": "Grab - Kho Phước Sơn","Biển số xe": "N/A","Số Phòng": "Room 6 - Nam"},
+{"No": 101,"Employee code": "CJ1194278","Full name (EN)": "Nguyen Thuy Kieu","Dept.": "South CL OP (Phuoc Son)","Phone": "0353 803 638","Note": "Tham gia xe công ty, Grab kho tại Phuoc Son","Gender": "Female","Xe": "Grab - Kho Phước Sơn","Biển số xe": "N/A","Số Phòng": "Room 4 - Nữ"},
+{"No": 102,"Employee code": "CJ1194369","Full name (EN)": "Huynh Huu Duy","Dept.": "South CL OP (Phuoc Son)","Phone": "0908 673 185","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 6 - Nam"},
+{"No": 103,"Employee code": "CJ1194242","Full name (EN)": "Hoang Dieu Thuan","Dept.": "South CL OP (Phuoc Son)","Phone": "0931 842 646","Note": "Tham gia, xe tự túc","Gender": "Female","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 4 - Nữ"},
+{"No": 104,"Employee code": "CJ1273863","Full name (EN)": "Vo Tuan Anh","Dept.": "South CL OP (Phuoc Son)","Phone": "0916 542 100","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 7 - Nam"},
+{"No": 105,"Employee code": "CJ1307562","Full name (EN)": "Le Thi Mai Thi","Dept.": "South CL OP (Phuoc Son)","Phone": "0987 992 849","Note": "Tham gia, xe tự túc","Gender": "Female","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 4 - Nữ"},
+{"No": 106,"Employee code": "CJ1276196","Full name (EN)": "Le Thanh Duoc","Dept.": "South CL OP (Phuoc Son)","Phone": "0919 674 946","Note": "Tham gia xe công ty, Grab kho tại Phuoc Son","Gender": "Male","Xe": "Grab - Kho Phước Sơn","Biển số xe": "N/A","Số Phòng": "Room 7 - Nam"},
+{"No": 107,"Employee code": "CJ1342272","Full name (EN)": "Tran Xuan Nang","Dept.": "South CL OP (Phuoc Son)","Phone": "0989 172 733","Note": "Tham gia xe công ty, Grab kho tại Phuoc Son","Gender": "Male","Xe": "Grab - Kho Phước Sơn","Biển số xe": "N/A","Số Phòng": "Room 7 - Nam"},
+{"No": 108,"Employee code": "CJ1202096","Full name (EN)": "Hoang Minh Duc","Dept.": "South CL OP (SLP)","Phone": "0364 813 467","Note": "Tham gia xe công ty, Grab kho tại Phuoc Son","Gender": "Male","Xe": "Grab - Kho Phước Sơn","Biển số xe": "N/A","Số Phòng": "Room 7 - Nam"},
+{"No": 109,"Employee code": "CJ1194310","Full name (EN)": "Pham Chau Duy","Dept.": "South CL OP (SLP)","Phone": "0919 034 733","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 7 - Nam"},
+{"No": 110,"Employee code": "CJ1358256","Full name (EN)": "Nguyen Thuan Hieu","Dept.": "South CL OP (SLP)","Phone": "0777 971 744","Note": "Tham gia xe công ty, Grab kho tại SLP","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 7 - Nam"},
+{"No": 111,"Employee code": "CJ1361487","Full name (EN)": "Trieu Vu Thanh Tung","Dept.": "South CL OP (SLP)","Phone": "0988 404 783","Note": "Tham gia xe công ty, Grab kho tại SLP","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 7 - Nam"},
+{"No": 112,"Employee code": "CJ1394443","Full name (EN)": "Nguyen Cong Hau","Dept.": "South CL OP (SLP)","Phone": "0981 143 051","Note": "Tham gia xe công ty, Grab kho tại Phuoc Son","Gender": "Male","Xe": "Grab - Kho Phước Sơn","Biển số xe": "N/A","Số Phòng": "Room 7 - Nam"},
+{"No": 113,"Employee code": "CJ1395075","Full name (EN)": "Huynh Tan Thien","Dept.": "South CL OP (SLP)","Phone": "0707 404 388","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 7 - Nam"},
+{"No": 114,"Employee code": "CJ1194240","Full name (EN)": "Pham The Anh","Dept.": "South CL OP (SLP)","Phone": "0931 842 171","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 8 - Nam"},
+{"No": 115,"Employee code": "CJ1345332","Full name (EN)": "Nguyen Cong Luan","Dept.": "South CL OP (SLP)","Phone": "0364 412 086","Note": "Tham gia xe công ty, Grab kho tại Phuoc Son","Gender": "Male","Xe": "Grab - Kho Phước Sơn","Biển số xe": "N/A","Số Phòng": "Room 8 - Nam"},
+{"No": 116,"Employee code": "CJ1399357","Full name (EN)": "Trinh Thi Ly","Dept.": "South CL OP (SLP)","Phone": "0377 399 633","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 4 - Nữ"},
+{"No": 117,"Employee code": "CJ1399623","Full name (EN)": "Tran Thi Le My","Dept.": "South CL OP (SLP)","Phone": "0907 696 777","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 4 - Nữ"},
+{"No": 118,"Employee code": "CJ1399675","Full name (EN)": "Le Thanh Cao","Dept.": "South CL OP (SLP)","Phone": "0984 694 534","Note": "Tham gia, xe tự túc","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Room 8 - Nam"},
+{"No": 119,"Employee code": "CJ1402677","Full name (EN)": "Nguyen Thi Minh Tuyet","Dept.": "South CL OP (SLP)","Phone": "0932 084 886","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 4 - Nữ"},
+{"No": 120,"Employee code": "CJ1339066","Full name (EN)": "Tran Anh Quoc Nhat","Dept.": "South CL OP (WH LH CC)","Phone": "0902 733 088","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 8 - Nam"},
+{"No": 121,"Employee code": "CJ1339135","Full name (EN)": "Mai Ba Loc","Dept.": "South CL OP (WH LH CC)","Phone": "0938 758 072","Note": "Tham gia xe Công ty đón tại Tân Kim Grab Kho tại Long Hậu","Gender": "Male","Xe": "Xe Tân Kim","Biển số xe": "50H 503.48","Số Phòng": "Room 8 - Nam"},
+{"No": 122,"Employee code": "CJ1339136","Full name (EN)": "Tran Phuong Thao","Dept.": "South CL OP (WH LH CC)","Phone": "0944 477 519","Note": "Tham gia xe Công ty đón tại Tân Kim Grab Kho tại Long Hậu","Gender": "Female","Xe": "Xe Tân Kim","Biển số xe": "50H 503.48","Số Phòng": "Room 5 - Nữ"},
+{"No": 123,"Employee code": "CJ1341190","Full name (EN)": "Huynh Thi Kim Huong","Dept.": "South CL OP (WH LH CC)","Phone": "0389 624 027","Note": "Tham gia xe Công ty đón tại Tân Kim Grab Kho tại Long Hậu","Gender": "Female","Xe": "Xe Tân Kim","Biển số xe": "50H 503.48","Số Phòng": "Room 5 - Nữ"},
+{"No": 124,"Employee code": "CJ1383566","Full name (EN)": "Nguyen Nhat Hoang","Dept.": "South CL OP (WH LH CC)","Phone": "0961 334 804","Note": "Tham gia xe Công ty đón tại Tân Kim Grab Kho tại Long Hậu","Gender": "Male","Xe": "Xe Tân Kim","Biển số xe": "50H 503.48","Số Phòng": "Room 8 - Nam"},
+{"No": 125,"Employee code": "CJ1342807","Full name (EN)": "Nguyen Minh Tu","Dept.": "South CL OP (WH LH CC)","Phone": "0981 814 917","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 8 - Nam"},
+{"No": 126,"Employee code": "CJ1361920","Full name (EN)": "Tran Nguyen Thao","Dept.": "South CL OP (WH LH CC)","Phone": "0818 420 789","Note": "Tham gia xe Công ty đón tại Tân Kim Grab Kho tại Long Hậu","Gender": "Female","Xe": "Xe Tân Kim","Biển số xe": "50H 503.48","Số Phòng": "Room 5 - Nữ"},
+{"No": 127,"Employee code": "CJ1194175","Full name (EN)": "Le Thi Mai Lien","Dept.": "South CS","Phone": "0908 004 182","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 5 - Nữ"},
+{"No": 128,"Employee code": "CJ1194286","Full name (EN)": "Le Thi Hoang Le","Dept.": "South CS","Phone": "0986 573 634","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 5 - Nữ"},
+{"No": 6,"Employee code": "CJ1340697","Full name (EN)": "Ninh Thi Hoang Huong","Dept.": "HQ Finance (HCM)","Phone": "0917 748 936","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 1 - Nữ"},
+{"No": 7,"Employee code": "CJ1194189","Full name (EN)": "Le Hoang Minh","Dept.": "HQ HR (HCM)","Phone": "0916 879 891","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 1 - Nam"},
+{"No": 8,"Employee code": "CJ1273259","Full name (EN)": "Phan Ngoc Tuyet","Dept.": "HQ HR (HCM)","Phone": "0937 345 880","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 1 - Nữ"},
+{"No": 9,"Employee code": "CJ1281562","Full name (EN)": "Tran Thi Bich Tuyen","Dept.": "HQ HR (HCM)","Phone": "0902 256 373","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 1 - Nữ"},
+{"No": 10,"Employee code": "CJ1339056","Full name (EN)": "Vuong Kim Ngan","Dept.": "HQ HR (HCM)","Phone": "0967 985 960","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 1 - Nữ"},
+{"No": 11,"Employee code": "CJ1356608","Full name (EN)": "Ngo Thi Ngoc Hiep","Dept.": "HQ HR (HCM)","Phone": "0937 437 515","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 1 - Nữ"},
+{"No": 12,"Employee code": "CJ1358103","Full name (EN)": "Trinh Thi Duy Uyen","Dept.": "HQ HR (HCM)","Phone": "0384 783 051","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 1 - Nữ"},
+{"No": 13,"Employee code": "CJ1354299","Full name (EN)": "Shin YoungHo","Dept.": "MSD","Phone": "0348 606 015","Note": "Join, Self arranged by Car","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Expat's Room 1"},
+{"No": 14,"Employee code": "CJ1262024","Full name (EN)": "Shin JiWoong","Dept.": "MSD","Phone": "0356 409 993","Note": "Join, Self arranged by Car","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Expat's Room 1"},
+{"No": 15,"Employee code": "CJ1354982","Full name (EN)": "Park GiTae","Dept.": "Planning & Management","Phone": "0335 692 884","Note": "Join, Self arranged by Car","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Expat's Room 2"},
+{"No": 16,"Employee code": "CJ1268780","Full name (EN)": "Kim SungJin","Dept.": "South AM","Phone": "0902 810 976","Note": "Join, Self arranged by Car","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Expat's Room 2"},
+{"No": 17,"Employee code": "CJ1194287","Full name (EN)": "Vo Thi Thanh Huong","Dept.": "South BD","Phone": "0905 687 244","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 1 - Nữ"},
+{"No": 18,"Employee code": "CJ1404755","Full name (EN)": "Dao Nhat Truong","Dept.": "South BD","Phone": "0334 166 415","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 1,"Biển số xe": "51B 220.99","Số Phòng": "Room 1 - Nam"},
+{"No": 19,"Employee code": "CJ1360734","Full name (EN)": "Jo Gisoo","Dept.": "South BD","Phone": "0906 870 998","Note": "Join, Self arranged by Car","Gender": "Male","Xe": "Xe Cá Nhân","Biển số xe": "Tự Túc","Số Phòng": "Expat's Room 2"},
+{"No": 20,"Employee code": "CJ1194213","Full name (EN)": "Vu Khac Duong","Dept.": "South CC","Phone": "0934 074 399","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 1 - Nam"},
+{"No": 21,"Employee code": "CJ1194223","Full name (EN)": "Dinh Thi Cam Van","Dept.": "South CC","Phone": "0977 745 671","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nữ"},
+{"No": 22,"Employee code": "CJ1194232","Full name (EN)": "Pham Van Toi","Dept.": "South CC","Phone": "0907 758 339","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 1 - Nam"},
+{"No": 23,"Employee code": "CJ1194265","Full name (EN)": "Tran Van Thanh","Dept.": "South CC","Phone": "0902 737 864","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 1 - Nam"},
+{"No": 24,"Employee code": "CJ1194280","Full name (EN)": "Le Cong Vinh","Dept.": "South CC","Phone": "0938 254 522","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 1 - Nam"},
+{"No": 25,"Employee code": "CJ1194289","Full name (EN)": "Nguyen Hong Hao","Dept.": "South CC","Phone": "0909 566 236","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 1 - Nam"},
+{"No": 26,"Employee code": "CJ1194292","Full name (EN)": "Nguyen Ngoc Hieu","Dept.": "South CC","Phone": "0903 605 469","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 1 - Nam"},
+{"No": 27,"Employee code": "CJ1194295","Full name (EN)": "Pham Dang Phong","Dept.": "South CC","Phone": "0909 878 914","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 1 - Nam"},
+{"No": 28,"Employee code": "CJ1194298","Full name (EN)": "Nguyen Thanh Quang","Dept.": "South CC","Phone": "0978 173 674","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 1 - Nam"},
+{"No": 29,"Employee code": "CJ1194302","Full name (EN)": "Do Thi Thuy Sinh","Dept.": "South CC","Phone": "0977 925 117","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nữ"},
+{"No": 30,"Employee code": "CJ1194314","Full name (EN)": "Nguyen Thi Van","Dept.": "South CC","Phone": "0982 413 594","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nữ"},
+{"No": 31,"Employee code": "CJ1194353","Full name (EN)": "Truong Quoc Viet","Dept.": "South CC","Phone": "0974 408 544","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nam"},
+{"No": 32,"Employee code": "CJ1194355","Full name (EN)": "Hoang Minh Man","Dept.": "South CC","Phone": "0907 888 347","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nam"},
+{"No": 33,"Employee code": "CJ1194360","Full name (EN)": "Vo Van Cuoc","Dept.": "South CC","Phone": "0987 762 113","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nam"},
+{"No": 34,"Employee code": "CJ1201415","Full name (EN)": "Vu Ngoc Hien","Dept.": "South CC","Phone": "0966 266 270","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nam"},
+{"No": 35,"Employee code": "CJ1236148","Full name (EN)": "Nguyen Thi Kim Thanh","Dept.": "South CC","Phone": "0907 083 288","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nữ"},
+{"No": 36,"Employee code": "CJ1248288","Full name (EN)": "Hoang Thi Thu Hien","Dept.": "South CC","Phone": "0961 707 299","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nữ"},
+{"No": 37,"Employee code": "CJ1262358","Full name (EN)": "Nguyen Van Tan","Dept.": "South CC","Phone": "0966 730 741","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nam"},
+{"No": 38,"Employee code": "CJ1262804","Full name (EN)": "Le Minh Dung","Dept.": "South CC","Phone": "038 265 4641","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nam"},
+{"No": 39,"Employee code": "CJ1262883","Full name (EN)": "Pham Vu Minh Duong","Dept.": "South CC","Phone": "0909 675 889","Note": "Tham gia xe công ty 92 YT","Gender": "Male","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nam"},
+{"No": 40,"Employee code": "CJ1265528","Full name (EN)": "Tran Phuong Nam","Dept.": "South CC","Phone": "0356 167 263","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nữ"},
+{"No": 41,"Employee code": "CJ1266772","Full name (EN)": "Nguyen Thi Thuy Hiep","Dept.": "South CC","Phone": "0393 080 558","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nữ"},
+{"No": 42,"Employee code": "CJ1268125","Full name (EN)": "Tran Thi Vu Ai","Dept.": "South CC","Phone": "0962 177 207","Note": "Tham gia xe công ty 92 YT","Gender": "Female","Xe": 2,"Biển số xe": "50F 046.35","Số Phòng": "Room 2 - Nữ"}
+];
+function normalize(text) {
+  return text.toLowerCase().replace(/\s|\.|-|\(|\)/g,"").replace("+84","0");
+}
+
+function search() {
+  const input = normalize(document.getElementById("searchInput").value);
+  const found = employees.find(e =>
+    (e["Phone"] && normalize(e["Phone"].toString()).includes(input)) ||
+    (e["Full name (EN)"] && normalize(e["Full name (EN)"]).includes(input))
+  );
+
+  const resultDiv = document.getElementById("result");
+  if(found){
+    resultDiv.innerHTML = `
+      ✅ <b>Full name:</b> ${found["Full name (EN)"]}<br>
+      📞 <b>Phone:</b> ${found["Phone"]}<br>
+      👤 <b>Gender:</b> ${found["Gender"]}<br>
+      🚗 <b>Xe:</b> ${found["Xe"]}<br>
+      🪪 <b>Biển số xe:</b> ${found["Biển số xe"]}<br>
+      🏢 <b>Số phòng:</b> ${found["Số Phòng"]}
+    `;
+  } else {
+    resultDiv.innerHTML = "❌ Không tìm thấy thông tin.";
+  }
+}
+
+document.getElementById("searchInput").addEventListener("keypress", function(e){
+  if(e.key==="Enter") search();
+});
+</script>
+
+</body>
+</html>
